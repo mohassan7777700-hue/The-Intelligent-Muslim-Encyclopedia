@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title> موسوعة المسلم الذكي رحلة المليون</title>
+<style>
+body{font-family:Arial;background:#0f2027;color:white;margin:0}
+.container{display:flex;min-height:100vh}
+.game{flex:3;padding:20px;text-align:center}
+.sidebar{flex:1;background:#000000cc;padding:15px}
+.level{padding:8px;margin:5px 0;border-radius:8px;background:#1e90ff}
+.active{background:gold (253, 216, 1)235, 201, 9 ; ;color:black;font-weight:bold}
+.option{background:#1e90ff;margin:10px;padding:12px;border-radius:10px;cursor:pointer}
+.option:hover{background:#63b3ff}
+.correct{background:green!important}
+.wrong{background:red!important}
+.help{background:#444;padding:8px;margin:5px;border-radius:8px;cursor:pointer}
+.help.used{background:#222;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="game">
+<h1>🏆  موسوعة المسلم الذكي رحلة المليون🏆</h1>
+<h3 id="timer">⏳ 20</h3>
+<h2 id="question"></h2>
+<div id="options"></div>
+
+<h3>وسائل المساعدة</h3>
+<div id="helps">
+<div class="help" onclick="use5050(this)">50 / 50</div>
+<div class="help" onclick="useCall(this)">📞 اتصال</div>
+<div class="help" onclick="useAudience(this)">👥 الجمهور</div>
+</div>
+</div>
+
+<div class="sidebar">
+<h3>⭐صلي علي النبي⭐</h3>
+<h3>💰 سلم الجوائز</h3>
+<div id="levels"></div>
+<h3>⭐ أفضل اللاعبين</h3>
+<ul id="leaders"></ul>
+</div>
+</div>
+
+<script>
+let questions=[
+{q:"ما هو أول ركن من أركان الإسلام؟",o:["الصلاة","الزكاة","الشهادتان","الصوم"],a:2},
+{q:"كم عدد الصلوات المفروضة؟",o:["3","4","5","6"],a:2},
+{q:"ما شهر الصيام؟",o:["شعبان","رمضان","رجب","محرم"],a:1},
+{q:"قبلة المسلمين؟",o:["الأقصى","الكعبة","النبوي","عرفات"],a:1},
+{q:"عدد أركان الإسلام؟",o:["3","4","5","6"],a:2},
+{q:"عدد أركان الإيمان؟",o:["5","6","7","8"],a:1},
+{q:"أول نبي؟",o:["نوح","آدم","إبراهيم","محمد"],a:1},
+{q:"آخر الأنبياء؟",o:["عيسى","موسى","محمد","إبراهيم"],a:2},
+{q:"كتاب المسلمين؟",o:["الإنجيل","التوراة","القرآن","الزبور"],a:2},
+{q:"عدد سور القرآن؟",o:["110","112","114","116"],a:2},
+{q:"أطول سورة؟",o:["البقرة","آل عمران","النساء","المائدة"],a:0},
+{q:"أعظم سورة؟",o:["البقرة","الفاتحة","الرحمن","النساء"],a:1},
+{q:"ليلة القدر في شهر؟",o:["رجب","رمضان","شعبان","محرم"],a:1},
+{q:"الهجرة إلى؟",o:["مكة","المدينة","الطائف","بدر"],a:1},
+{q:"أول مؤذن؟",o:["عمر","بلال","علي","أبو بكر"],a:1},
+{q:"عدد ركعات الفجر؟",o:["2","3","4","5"],a:0},
+{q:"عدد ركعات المغرب؟",o:["2","3","4","5"],a:1},
+{q:"عدد ركعات العشاء؟",o:["2","3","4","5"],a:2},
+{q:"فرض الصيام في سنة؟",o:["1هـ","2هـ","3هـ","4هـ"],a:1},
+{q:"عدد أيام رمضان؟",o:["28","29 أو 30","31","27"],a:1},
+{q:"أول سورة نزلت؟",o:["الفاتحة","العلق","المدثر","الضحى"],a:1},
+{q:"آخر سورة نزلت؟",o:["النصر","التوبة","الكوثر","الإخلاص"],a:0},
+{q:"عدد أجزاء القرآن؟",o:["20","25","30","40"],a:2},
+{q:"عدد أحزاب القرآن؟",o:["30","40","60","90"],a:2},
+{q:"عدد أرباع الحزب؟",o:["2","3","4","5"],a:2},
+{q:"أول من أسلم من الصبيان؟",o:["علي","عمر","زيد","بلال"],a:0},
+{q:"أول من أسلم من النساء؟",o:["عائشة","حفصة","خديجة","فاطمة"],a:2},
+{q:"أول من أسلم من الرجال؟",o:["عمر","أبو بكر","علي","عثمان"],a:1},
+{q:"غزوة بدر في سنة؟",o:["1هـ","2هـ","3هـ","4هـ"],a:1},
+{q:"عدد شهداء بدر؟",o:["10","12","14","20"],a:2},
+{q:"غزوة أحد في سنة؟",o:["2هـ","3هـ","4هـ","5هـ"],a:1},
+{q:"عدد زوجات النبي ﷺ؟",o:["9","10","11","12"],a:2},
+{q:"أول زوجات النبي؟",o:["عائشة","حفصة","خديجة","سودة"],a:2},
+{q:"آخر زوجات النبي وفاة؟",o:["عائشة","حفصة","أم سلمة","ميمونة"],a:0},
+{q:"أطول آية في القرآن؟",o:["آية الكرسي","آية الدين","آية النور","آية الصيام"],a:1},
+{q:"سورة لا تبدأ بالبسملة؟",o:["الأنفال","التوبة","النصر","الفيل"],a:1},
+{q:"عدد سجود التلاوة؟",o:["14","15","16","17"],a:1},
+{q:"أول مسجد بني في الإسلام؟",o:["الأقصى","قباء","الحرام","النبوي"],a:1},
+{q:"أعظم آية؟",o:["آية الكرسي","النور","الرحمن","الإخلاص"],a:0},
+{q:"سورة تعدل ثلث القرآن؟",o:["الفلق","الناس","الإخلاص","الكوثر"],a:2},
+{q:"عدد التكبيرات في صلاة العيد؟",o:["5 و7","6 و7","7 و5","8 و6"],a:2},
+{q:"عدد التكبيرات في الجنازة؟",o:["3","4","5","6"],a:1},
+{q:"أول الخلفاء؟",o:["عمر","عثمان","علي","أبو بكر"],a:3},
+{q:"ثاني الخلفاء؟",o:["عمر","عثمان","علي","أبو بكر"],a:0},
+{q:"ثالث الخلفاء؟",o:["عمر","عثمان","علي","أبو بكر"],a:1},
+{q:"رابع الخلفاء؟",o:["عمر","عثمان","علي","أبو بكر"],a:2},
+{q:"لقب عمر بن الخطاب؟",o:["الصديق","الفاروق","ذو النورين","المرتضى"],a:1},
+{q:"لقب عثمان بن عفان؟",o:["الصديق","الفاروق","ذو النورين","المرتضى"],a:2},
+{q:"لقب أبي بكر؟",o:["الصديق","الفاروق","ذو النورين","المرتضى"],a:0},
+{q:"سورة تسمى قلب القرآن؟",o:["البقرة","يس","الرحمن","الكهف"],a:1},
+{q:"سورة تقرأ يوم الجمعة؟",o:["يس","الكهف","الرحمن","الواقعة"],a:1},
+{q:"عدد آيات الفاتحة؟",o:["5","6","7","8"],a:2},
+{q:"عدد آيات الكوثر؟",o:["2","3","4","5"],a:1},
+{q:"عدد آيات الإخلاص؟",o:["3","4","5","6"],a:1},
+{q:"عدد آيات الناس؟",o:["5","6","7","8"],a:1},
+{q:"عدد آيات الفلق؟",o:["4","5","6","7"],a:1},
+{q:"عدد آيات الكافرون؟",o:["5","6","7","8"],a:1},
+{q:"سورة تسمى عروس القرآن؟",o:["يس","الرحمن","الواقعة","الحديد"],a:1},
+{q:"أطول كلمة في القرآن؟",o:["فأسقيناكموه","أنلزمكموها","ليستخلفنهم","فسقيناكموه"],a:1},
+{q:"أقصر سورة؟",o:["الإخلاص","العصر","الكوثر","النصر"],a:2},
+{q:"سورة تخلو من حرف الميم؟",o:["الكوثر","الإخلاص","الفلق","الناس"],a:0},
+{q:"سورة بدأت بالحمد؟",o:["الفاتحة","الأنعام","الكهف","كل ما سبق"],a:3}
+];
+
+let index=0,time=20,timer;
+let prizeLevels=[100,200,400,800,1600,3200,6400,12500,25000,50000,100000,250000,500000,1000000];
+
+function loadLevels(){
+ let l=document.getElementById('levels');l.innerHTML='';
+ prizeLevels.slice().reverse().forEach((p,i)=>{
+ let d=document.createElement('div');
+ d.className='level'+((prizeLevels.length-1-index)===i?' active':'');
+ d.innerText=p;
+ l.appendChild(d);
+ });
+}
+
+function startTimer(){
+ clearInterval(timer);time=20;
+ document.getElementById('timer').innerText='⏳ '+time;
+ timer=setInterval(()=>{
+ time--;document.getElementById('timer').innerText='⏳ '+time;
+ if(time===0){alert('⏰ انتهى الوقت');location.reload();}
+ },1000);
+}
+
+function loadQuestion(){
+ startTimer();loadLevels();
+ let q=questions[index];
+ document.getElementById('question').innerText=q.q;
+ let o=document.getElementById('options');o.innerHTML='';
+ q.o.forEach((opt,i)=>{
+ let d=document.createElement('div');d.className='option';d.innerText=opt;
+ d.onclick=()=>checkAnswer(d,i);
+ o.appendChild(d);
+ });
+}
+
+function checkAnswer(el,i){
+ clearInterval(timer);
+ if(i===questions[index].a){
+ el.classList.add('correct');
+ index++;
+ // لو وصل للمليون
+ if(prizeLevels[index-1]===1000000){
+ setTimeout(winGame,800);
+ return;
+ }
+ setTimeout(()=>{ loadQuestion(); },800);
+ }else{
+ el.classList.add('wrong');
+ setTimeout(()=>{ loseGame(); },800);
+ }
+}
+
+function use5050(el){
+ if(el.classList.contains('used'))return;
+ el.classList.add('used');
+ let correct=questions[index].a;
+ let opts=[...document.querySelectorAll('.option')];
+ let wrongs=opts.filter((_,i)=>i!==correct);
+ wrongs.slice(0,2).forEach(o=>o.style.display='none');
+}
+
+function useCall(el){
+ if(el.classList.contains('used'))return;
+ el.classList.add('used');
+ alert('📞 محمد حسن صديقك يعتقد أن الإجابة الصحيحة هي: '+(questions[index].a+1));
+}
+
+function useAudience(el){
+ if(el.classList.contains('used'))return;
+ el.classList.add('used');
+ alert('👥 الجمهور بنسبة 70% اختاروا الإجابة: '+(questions[index].a+1));
+}
+
+function winGame(){
+ let name=prompt('🏆 مبروك! وصلت إلى مليون 🎉 اكتب اسمك:');
+ let leaders=JSON.parse(localStorage.getItem('leaders')||'[]');
+ leaders.push({name,score:1000000});
+ leaders.sort((a,b)=>b.score-a.score);
+ localStorage.setItem('leaders',JSON.stringify(leaders.slice(0,5)));
+ document.body.innerHTML=`<h1>🎉 ألف مبروك يا ${name}</h1><h2>🏆 أنت الفائز بالمليون</h2>`;
+}
+
+function loseGame(){
+ alert('❌ خسرت! هتبدأ من الأول بأسئلة جديدة');
+ shuffleQuestions();
+ index=0;
+ loadQuestion();
+}
+
+function loadLeaders(){
+ let list=document.getElementById('leaders');
+ let leaders=JSON.parse(localStorage.getItem('leaders')||'[]');
+ list.innerHTML='';
+ leaders.forEach(l=>{let li=document.createElement('li');li.innerText=l.name+' - '+l.score;list.appendChild(li);});
+}
+
+function shuffleQuestions(){
+ questions.sort(()=>Math.random()-0.5);
+}
+
+shuffleQuestions();
+loadLeaders();
+loadQuestion();
+</script>
+<footer style="text-align:center;padding:15px;background:#000;color:white">
+  <span>Game Developer:</span>
+  <a href="https://wa.me/201091462051?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%88%D8%B1%D8%AD%D9%85%D8%A9%20%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D8%B1%D9%8A%D8%AF%20%D9%85%D9%86%20%D8%AD%D8%B6%D8%B1%D8%AA%D9%83%20%D8%A7%D9%86%20%D8%AA%D9%86%D8%B4%D8%A6%20%D9%84%D9%8A%20Web%20Site" target="_blank" style="color:#25D366;font-weight:bold;font-size:18px;margin-left:10px;text-decoration:none">SHEFRA</a>
+</footer>
+</body>
+</html>
